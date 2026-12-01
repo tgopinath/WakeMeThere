@@ -329,6 +329,97 @@ html.k-android .nav,html.k-android .sheet-nav{margin-top:0}
 html.k-android .md-ripple-host{position:relative;overflow:hidden}
 html.k-android .search:focus-within{outline:2px solid var(--md-sys-color-primary);outline-offset:-2px}
 html.k-android .search input:focus-visible{outline:none}
+/* ================= Wake Me There on Android: calm indigo night, sunrise for alarm moments =================
+   App-specific palette and shapes layered on the M3 kit. Indigo matches the app icon; tertiary (coral) is kept for
+   "alarm" states. The kit stylesheet loads after this one, so the dark rules carry an extra :not(#id) to outrank its dark palette; High contrast is left alone. */
+html.k-android:not([data-theme="dark"]):not([data-theme="contrast"]){
+  --md-sys-color-primary:#554bd8;--md-sys-color-on-primary:#ffffff;--md-sys-color-primary-container:#e4dfff;--md-sys-color-on-primary-container:#1b0f8a;
+  --md-sys-color-secondary:#5e5c71;--md-sys-color-on-secondary:#ffffff;--md-sys-color-secondary-container:#e4dff9;--md-sys-color-on-secondary-container:#1b1a2c;
+  --md-sys-color-tertiary:#9a4527;--md-sys-color-on-tertiary:#ffffff;--md-sys-color-tertiary-container:#ffdbcf;--md-sys-color-on-tertiary-container:#3a0b00;
+  --md-sys-color-background:#fcf8ff;--md-sys-color-surface:#fcf8ff;--md-sys-color-on-surface:#1c1b22;--md-sys-color-on-surface-variant:#47464f;
+  --md-sys-color-surface-container-lowest:#ffffff;--md-sys-color-surface-container-low:#f6f2fc;--md-sys-color-surface-container:#f0ecf6;
+  --md-sys-color-surface-container-high:#eae6f1;--md-sys-color-surface-container-highest:#e5e1eb;--md-sys-color-surface-variant:#e4e1ec;
+  --md-sys-color-outline:#787680;--md-sys-color-outline-variant:#c8c5d0;--md-sys-color-inverse-surface:#312f37;--md-sys-color-inverse-on-surface:#f3eff8;
+  --md-sys-color-inverse-primary:#c6bfff;--md-sys-color-surface-tint:#554bd8;
+  --land:#f2f0f8;--block:#eae7f3;--park:#d4ecd9;--water:#bcdaf3;--road:#ffffff;--major:#ffd9a6;--maptext:#6e6a80;
+  --wmt-shadow:0 1px 2px rgba(28,22,80,.06),0 6px 18px -8px rgba(28,22,80,.18);
+}
+@media (prefers-color-scheme: dark){html.k-android:not([data-theme="light"]):not([data-theme="contrast"]):not(#wmt-dark){
+  --md-sys-color-primary:#c6bfff;--md-sys-color-on-primary:#2a1c9f;--md-sys-color-primary-container:#3d30b7;--md-sys-color-on-primary-container:#e4dfff;
+  --md-sys-color-secondary:#c8c3dc;--md-sys-color-on-secondary:#302e41;--md-sys-color-secondary-container:#474558;--md-sys-color-on-secondary-container:#e4dff9;
+  --md-sys-color-tertiary:#ffb59c;--md-sys-color-on-tertiary:#5c1900;--md-sys-color-tertiary-container:#7b2e12;--md-sys-color-on-tertiary-container:#ffdbcf;
+  --md-sys-color-background:#131219;--md-sys-color-surface:#131219;--md-sys-color-on-surface:#e5e1eb;--md-sys-color-on-surface-variant:#c8c5d0;
+  --md-sys-color-surface-container-lowest:#0e0d14;--md-sys-color-surface-container-low:#1c1b22;--md-sys-color-surface-container:#201f26;
+  --md-sys-color-surface-container-high:#2a2930;--md-sys-color-surface-container-highest:#35343b;--md-sys-color-surface-variant:#47464f;
+  --md-sys-color-outline:#928f9a;--md-sys-color-outline-variant:#47464f;--md-sys-color-inverse-surface:#e5e1eb;--md-sys-color-inverse-on-surface:#312f37;
+  --md-sys-color-inverse-primary:#554bd8;--md-sys-color-surface-tint:#c6bfff;
+  --land:#1b1a23;--block:#201f29;--park:#1d3026;--water:#1a2c40;--road:#2f2e39;--major:#5a4a30;--maptext:#9a97a8;
+  --wmt-shadow:0 1px 2px rgba(0,0,0,.4);
+}}
+html.k-android[data-theme="dark"]:not(#wmt-dark){
+  --md-sys-color-primary:#c6bfff;--md-sys-color-on-primary:#2a1c9f;--md-sys-color-primary-container:#3d30b7;--md-sys-color-on-primary-container:#e4dfff;
+  --md-sys-color-secondary:#c8c3dc;--md-sys-color-on-secondary:#302e41;--md-sys-color-secondary-container:#474558;--md-sys-color-on-secondary-container:#e4dff9;
+  --md-sys-color-tertiary:#ffb59c;--md-sys-color-on-tertiary:#5c1900;--md-sys-color-tertiary-container:#7b2e12;--md-sys-color-on-tertiary-container:#ffdbcf;
+  --md-sys-color-background:#131219;--md-sys-color-surface:#131219;--md-sys-color-on-surface:#e5e1eb;--md-sys-color-on-surface-variant:#c8c5d0;
+  --md-sys-color-surface-container-lowest:#0e0d14;--md-sys-color-surface-container-low:#1c1b22;--md-sys-color-surface-container:#201f26;
+  --md-sys-color-surface-container-high:#2a2930;--md-sys-color-surface-container-highest:#35343b;--md-sys-color-surface-variant:#47464f;
+  --md-sys-color-outline:#928f9a;--md-sys-color-outline-variant:#47464f;--md-sys-color-inverse-surface:#e5e1eb;--md-sys-color-inverse-on-surface:#312f37;
+  --md-sys-color-inverse-primary:#554bd8;--md-sys-color-surface-tint:#c6bfff;
+  --land:#1b1a23;--block:#201f29;--park:#1d3026;--water:#1a2c40;--road:#2f2e39;--major:#5a4a30;--maptext:#9a97a8;
+  --wmt-shadow:0 1px 2px rgba(0,0,0,.4);
+}
+
+/* Header: a bolder title, and one friendly line under it on the Stops tab */
+html.k-android .large-title{font-weight:800;letter-spacing:-.015em;padding:4px 20px 18px;display:flex;flex-direction:column;gap:6px}
+html.k-android #s-home:has(#paneStops:not([hidden])) #homeTitle::after{content:"Nap on the way. We\2019ll wake you before your stop.";font:var(--md-sys-typescale-body-medium);font-weight:400;letter-spacing:0;color:var(--md-sys-color-on-surface-variant)}
+html.k-android .scroll{gap:6px}
+
+/* Map: a soft rounded tile instead of a hard block */
+html.k-android .card:has(.mini-map){border-radius:28px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--md-sys-color-outline-variant);background:var(--land)}
+html.k-android .mini-map{height:176px}
+
+/* Section labels read as headings, not form captions */
+html.k-android .sec-h{font:var(--md-sys-typescale-title-medium);font-weight:700;color:var(--md-sys-color-on-surface);padding:20px 4px 8px}
+html.k-android .sec-f{padding:10px 4px 0;line-height:1.45}
+html.k-android .trips-sum{padding:0 4px 10px}
+
+/* Each stop and trip is its own card, with room to breathe */
+html.k-android #stopList,html.k-android #histList{background:none;box-shadow:none;border-radius:0;overflow:visible;display:flex;flex-direction:column;gap:10px}
+html.k-android #stopList .srow,html.k-android #histList .srow{border-radius:22px;overflow:hidden;box-shadow:var(--wmt-shadow)}
+html.k-android #stopList .srow .row,html.k-android #histList .srow .row{background:var(--md-sys-color-surface-container-lowest);min-height:78px;padding:14px 14px 14px 16px}
+html.k-android #stopList > div:not(.srow){background:var(--md-sys-color-surface-container-lowest);border-radius:22px;box-shadow:var(--wmt-shadow)}
+html.k-android .row .ico{width:46px;height:46px;border-radius:16px;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-primary)}
+html.k-android .row .t b{font-weight:800;letter-spacing:-.005em}
+html.k-android .meta2{gap:2px 12px;margin-top:3px;flex-wrap:wrap;overflow:visible}
+html.k-android .meta2 span{gap:4px;white-space:nowrap}
+html.k-android #stopList .pill-btn{padding:0 16px}
+html.k-android .pill-btn{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);padding:0 18px;font-weight:700}
+html.k-android .hist .when{font:var(--md-sys-typescale-label-medium);color:var(--md-sys-color-on-surface-variant)}
+
+/* Extended FAB: say what it does */
+html.k-android .nav .plus{width:auto;height:56px;padding:0 20px 0 16px;gap:8px;display:flex;align-items:center;border-radius:18px;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);box-shadow:0 6px 16px -4px rgba(60,48,180,.35);font:400 28px/1 var(--font-sans)}
+html.k-android .nav .plus::after{content:"New stop";font:var(--md-sys-typescale-label-large);font-weight:800;letter-spacing:.01em}
+
+/* Navigation bar sits on the page instead of a grey slab */
+html.k-android .tabbar{background:var(--md-sys-color-surface-container-low);box-shadow:0 -1px 0 var(--md-sys-color-outline-variant)}
+html.k-android .tabbar button[aria-selected="true"] .m3-ind{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+html.k-android .tabbar svg circle[fill="var(--ios-mat)"]{fill:var(--md-sys-color-primary-container)}
+
+/* Trip sheet: the distance is the hero; "Armed" uses the sunrise colour */
+html.k-android .panel{background:var(--md-sys-color-surface-container-low);box-shadow:0 -10px 30px -8px rgba(28,22,80,.22)}
+html.k-android .armed{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);border-radius:999px}
+html.k-android .big{color:var(--md-sys-color-primary);letter-spacing:-.02em}
+html.k-android .big small{color:var(--md-sys-color-on-surface-variant)}
+html.k-android .bar{height:8px;border-radius:999px;background:var(--md-sys-color-primary-container)}
+html.k-android .bar i{border-radius:999px}
+
+/* New stop: separate filter chips instead of a boxed segmented row */
+html.k-android .chips{border:0;border-radius:0;overflow:visible;gap:8px;flex-wrap:wrap}
+html.k-android .chip{flex:1 1 auto;border:1px solid var(--md-sys-color-outline-variant);border-radius:10px;min-height:36px;background:none}
+html.k-android .chip + .chip{border-left:1px solid var(--md-sys-color-outline-variant)}
+html.k-android .chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent;font-weight:700}
+html.k-android .add-map svg{border-radius:28px}
+
 </style>
 <style id="android-app-mode">/* Android app mode: show only the 360x780 app screen, scaled to fit the phone, without the iPhone frame or portfolio notes. */
 html,body{margin:0!important;padding:0!important;overflow:hidden!important;height:100%!important;background:var(--app-bg,#fff)!important}
