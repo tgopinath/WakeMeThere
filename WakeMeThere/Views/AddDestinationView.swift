@@ -17,6 +17,8 @@ struct AddDestinationView: View {
     @State private var camera: MapCameraPosition
     @State private var isSearching = false
     @State private var confirmDelete = false
+    @State private var resolving: MKLocalSearchCompletion?
+    @State private var resolveFailed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -48,7 +50,9 @@ struct AddDestinationView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if isSearching && !search.query.isEmpty {
+                // Swap to the results list as soon as search is focused, so the form
+                // underneath never shifts around while the keyboard comes up.
+                if isSearching {
                     resultsList
                 } else {
                     editor
@@ -62,6 +66,7 @@ struct AddDestinationView: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: "Search a station, stop or address"
             )
+            .modifier(KeepToolbarWhileSearching())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -72,6 +77,8 @@ struct AddDestinationView: View {
                 }
             }
             .onAppear { search.bias(to: trip.location) }
+            .onChange(of: trip.location) { search.bias(to: trip.location) }
+            .onChange(of: search.query) { resolveFailed = false }
             .confirmationDialog("Delete this stop?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete stop", role: .destructive) {
                     onDelete?()
@@ -86,27 +93,108 @@ struct AddDestinationView: View {
     // MARK: - Search results
 
     private var resultsList: some View {
-        List(search.results, id: \.self) { result in
-            Button {
-                select(result)
-            } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(result.title).foregroundStyle(.primary)
-                    if !result.subtitle.isEmpty {
-                        Text(result.subtitle)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+        List {
+            Section {
+                if let here = trip.location {
+                    Button {
+                        useCurrentLocation(here)
+                    } label: {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Current location").foregroundStyle(.primary)
+                                Text("Set your stop where you are now")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "location.fill").foregroundStyle(Color("AccentColor"))
+                        }
+                    }
+                } else if !trip.isAuthorized {
+                    Button {
+                        if trip.authorization == .notDetermined {
+                            trip.requestPermissions()
+                        } else if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    } label: {
+                        Label("Turn on location to see places near you", systemImage: "location.slash")
+                    }
+                } else {
+                    Label {
+                        Text("Finding your location…").foregroundStyle(.secondary)
+                    } icon: {
+                        ProgressView()
+                    }
+                }
+            }
+
+            if resolveFailed {
+                Section {
+                    Label("Couldn't find that place. Try another result, or close search and tap the map.",
+                          systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.orange)
+                        .font(.subheadline)
+                }
+            }
+
+            Section {
+                switch search.status {
+                case .idle:
+                    Text("Type a station, bus stop, landmark or address.")
+                        .foregroundStyle(.secondary)
+                case .searching where search.results.isEmpty:
+                    Label {
+                        Text("Searching…").foregroundStyle(.secondary)
+                    } icon: {
+                        ProgressView()
+                    }
+                case .failed:
+                    Label("Can't search right now. Check your internet connection and try again.",
+                          systemImage: "wifi.exclamationmark")
+                        .foregroundStyle(.secondary)
+                case .done where search.results.isEmpty:
+                    Text("No places found for \"\(search.query)\".")
+                        .foregroundStyle(.secondary)
+                default:
+                    ForEach(search.results, id: \.self) { result in
+                        Button {
+                            select(result)
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(result.title).foregroundStyle(.primary)
+                                    if !result.subtitle.isEmpty {
+                                        Text(result.subtitle)
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                Spacer(minLength: 8)
+                                if resolving == result { ProgressView() }
+                            }
+                        }
+                        .disabled(resolving != nil)
                     }
                 }
             }
         }
-        .listStyle(.plain)
+        .listStyle(.insetGrouped)
+        // Rows are buttons; keep their text neutral instead of the accent tint.
+        .tint(.primary)
+        .scrollDismissesKeyboard(.immediately)
     }
 
     // MARK: - Map + settings
 
     private var editor: some View {
         Form {
+            Section("Name") {
+                TextField("Name", text: $name, prompt: Text("Home, Office, Central Station"))
+                    .textInputAutocapitalization(.words)
+                    .submitLabel(.done)
+            }
+
             Section {
                 map
                     .frame(height: mapHeight)
@@ -115,12 +203,6 @@ struct AddDestinationView: View {
                 if coordinate == nil {
                     Label("Search above, or tap the map to drop a pin.", systemImage: "hand.tap")
                 }
-            }
-
-            Section("Name") {
-                TextField("Name", text: $name, prompt: Text("Home, Office, Central Station"))
-                    .textInputAutocapitalization(.words)
-                    .submitLabel(.done)
             }
 
             Section {
@@ -176,6 +258,8 @@ struct AddDestinationView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
+        // Only the keyboard slides up; the form underneath stays where it is.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 
     private var map: some View {
@@ -212,14 +296,27 @@ struct AddDestinationView: View {
     private var canSave: Bool { coordinate != nil }
 
     private func select(_ result: MKLocalSearchCompletion) {
+        resolving = result
+        resolveFailed = false
         Task {
-            guard let found = await search.resolve(result) else { return }
+            let found = await search.resolve(result)
+            resolving = nil
+            guard let found else {
+                resolveFailed = true
+                return
+            }
             name = result.title
             subtitle = result.subtitle
             isSearching = false
             search.query = ""
             setCoordinate(found)
         }
+    }
+
+    private func useCurrentLocation(_ here: CLLocation) {
+        isSearching = false
+        search.query = ""
+        dropPin(at: here.coordinate)
     }
 
     private func dropPin(at point: CLLocationCoordinate2D) {
@@ -258,5 +355,17 @@ struct AddDestinationView: View {
         )
         onSave(destination, startNow)
         dismiss()
+    }
+}
+
+/// Keeps Cancel / title / Save on screen while the search field is active
+/// (iOS 17.1+). Without it the whole navigation bar slides away and the sheet jumps.
+private struct KeepToolbarWhileSearching: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17.1, *) {
+            content.searchPresentationToolbarBehavior(.avoidHidingContent)
+        } else {
+            content
+        }
     }
 }

@@ -13,3 +13,4 @@ android-app/android/app/build/
 android-app/android/capacitor-cordova-android-plugins/build/
 android-app/android/local.properties
 .vercel
+.build-dd/
